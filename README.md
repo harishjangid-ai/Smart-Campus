@@ -1,14 +1,19 @@
 # Smart Campus starter
 
 A first-run starter for a student campus dashboard. It includes a Next.js
-frontend, a small Express API, and clearly fictional sample student details.
-The demo profile is in-memory only; there is no authentication or database yet.
+frontend, a Mongoose-backed Express API, and clearly fictional sample student
+details. The sample profile is in-memory; user CRUD endpoints use MongoDB.
+This starter does not include authentication.
 
 ## Run locally
 
 Use two terminals from the repository root.
 
 ### 1. Start the API
+
+Start a local MongoDB service, or use a MongoDB Atlas connection URI. Copy the
+example environment file once; if `server\.env` already exists, add
+`MONGODB_URI` to it without replacing your existing local settings.
 
 ```powershell
 if (-not (Test-Path server\.env)) { Copy-Item server\.env.example server\.env }
@@ -17,8 +22,9 @@ npm.cmd install
 npm.cmd run dev
 ```
 
-The API listens on `http://localhost:4000`. Check
-`http://localhost:4000/api/health` and `http://localhost:4000/api/users/demo`.
+The API connects to MongoDB before listening on `http://localhost:4000`. Check
+`http://localhost:4000/api/health` and
+`http://localhost:4000/api/users/demo`.
 
 ### 2. Start the frontend
 
@@ -45,6 +51,34 @@ npm.cmd run lint
 npm.cmd run build
 ```
 
-The API provides `GET /api/health` and `GET /api/users/:userId`. Replace the
-demo service with a database and real identity provider before using real
-student information.
+## Basic API
+
+The starter includes these user endpoints:
+
+- `GET /api/users` — list users
+- `POST /api/users` — create a user
+- `GET /api/users/:userId` — get a user by MongoDB ID
+- `PATCH /api/users/:userId` — update one or more profile fields
+- `DELETE /api/users/:userId` — delete a user
+- `GET /api/users/demo` — get the frontend's sample profile
+
+Create requests require `fullName` and `email`; updates accept one or more
+profile fields. Optional fields are `role` (`Student`, `Faculty`, `Staff`, or
+`Admin`), `studentId`, `department`, `program`, `semester`, and `campus`. The
+API health response reports the current MongoDB connection state. The example
+user model is intentionally small; add authentication and production-grade
+access controls before using real student information.
+
+For `POST /api/users`, send JSON such as:
+
+```json
+{
+  "fullName": "Jamie Rivera",
+  "email": "jamie@example.edu",
+  "role": "Student",
+  "studentId": "SC-2026-0100",
+  "department": "Computer Science"
+}
+```
+
+Use the returned MongoDB `_id` for the individual GET, PATCH, and DELETE routes.

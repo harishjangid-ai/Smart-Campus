@@ -1,5 +1,6 @@
 import "dotenv/config";
 import express from "express";
+import mongoose from "mongoose";
 import { errorMiddleware } from "./middlewares/errorMiddleware.js";
 import userRoutes from "./routes/userRoutes.js";
 import { API_PREFIX } from "./utils/constants.js";
@@ -12,7 +13,10 @@ app.use((req, res, next) => {
 
   if (origin === allowedOrigin) {
     res.setHeader("Access-Control-Allow-Origin", allowedOrigin);
-    res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
+    res.setHeader(
+      "Access-Control-Allow-Methods",
+      "GET, POST, PUT, DELETE, OPTIONS",
+    );
     res.setHeader("Access-Control-Allow-Headers", "Content-Type");
     res.setHeader("Vary", "Origin");
   }
@@ -28,7 +32,11 @@ app.use((req, res, next) => {
 app.use(express.json());
 
 app.get(`${API_PREFIX}/health`, (_req, res) => {
-  res.json({ status: "ok", service: "smart-campus-api" });
+  res.json({
+    status: "ok",
+    service: "smart-campus-api",
+    database: mongoose.connection.readyState === 1 ? "connected" : "disconnected",
+  });
 });
 
 app.use(`${API_PREFIX}/users`, userRoutes);
