@@ -29,8 +29,8 @@ The API connects to MongoDB before listening on `http://localhost:4000`. Check
 ### 2. Start the frontend
 
 ```powershell
-if (-not (Test-Path smart-campus\.env.local)) { Copy-Item smart-campus\.env.example smart-campus\.env.local }
-Set-Location smart-campus
+if (-not (Test-Path client\.env.local)) { Copy-Item client\.env.example client\.env.local }
+Set-Location client
 npm.cmd install
 npm.cmd run dev
 ```
@@ -46,7 +46,7 @@ Set-Location server
 npm.cmd test
 npm.cmd run build
 
-Set-Location ..\smart-campus
+Set-Location ..\client
 npm.cmd run lint
 npm.cmd run build
 ```
@@ -82,3 +82,6 @@ For `POST /api/users`, send JSON such as:
 ```
 
 Use the returned MongoDB `_id` for the individual GET, PATCH, and DELETE routes.
+
+The frontend lives in `client/` and is included directly in this repository.
+Commit and push from the repository root to publish both the frontend and API.
